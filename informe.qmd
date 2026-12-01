@@ -1,7 +1,7 @@
 ---
 title: "Taller evaluado: una pregunta a la ELSOC"
 subtitle: "Opción 5 · Reproducibilidad y Comunicación de Resultados · UDP 2026"
-author: "Marcelo Fuente y Ana Riquelme"
+author: "Ana Riquelme y Marcelo uentes"
 date: today
 lang: es
 format:
@@ -12,15 +12,12 @@ format:
 
 ## 1. Contexto, problema y objetivo
 
-Estudio Longitudinal Social de Chile (ELSOC), es un cuestionario diseñado para evaluar la percepciones y opiniones de la población chilena sobre temas sociales y políticos que afectan al país. 
-Por lo que, resulta relevante analizar la adherencia de las personas a algún partido político. En esta línea, este informe pretende tiene por objetivo describir si los hombres y las mujeres difieren respecto a sentirse identificados por algún partido político y así identificar diferencias.
+El Estudio Longitudinal Social de Chile (ELSOC), desarrollado por el COES, permite analizar las percepciones y actitudes de la población chilena respecto de fenómenos sociales y políticos a través del tiempo. Este informe tiene como objetivo describir las diferencias en la identificación partidaria entre hombres y mujeres durante 2018. Los resultados muestran que el 38,2 % de los hombres y el 30,0 % de las mujeres analizadas manifiestan identificación con algún partido político.
 
 
 ## 2. Por qué importa que sea reproducible
 
-De esta manera se permite que otras personas puedan realizar el mismo análisis y obtener los mismo resultados si se utiliza la misma base de datos. Esto permite la transparencia de los procesamientos y ejecución de los datos trabajados.
-
-ESCRIBA AQUÍ (3 a 5 líneas): qué hace que este informe sea reproducible (otra persona obtiene los mismos números con los mismos datos y el mismo código), qué haría falta para replicarlo con datos nuevos y qué prácticas de ciencia abierta usa.
+La conservación de los datos originales, el código en Quarto, las rutas relativas y el registro de dependencias mediante renv permiten reproducir los porcentajes de identificación partidaria obtenidos (38,2 % en hombres y 30,0 % en mujeres). Para replicar el análisis se requieren nuevos datos con variables y criterios metodológicos equivalentes. Estas prácticas, junto con el acceso público a los datos y la documentación del código, contribuyen a la transparencia y la ciencia abierta.
 
 ## 3. Datos y preparación
 
@@ -50,12 +47,13 @@ La base tiene `r nrow(elsoc)` filas: `r length(unique(elsoc$idencuesta))` person
 #| label: preparar
 # INSTRUCCION = Complete cada espacio en blanco con los datos de SU opción (lámina «Las cinco opciones»)
 datos <- elsoc |>
-  filter(ola == "2018") |>                            # filtro: solo la ola asignada
-  select(sexo, respuesta = all_of("idpart")) |>         # subconjunto: sexo y la variable asignada
-  filter(!is.na(respuesta)) |>                          # filtro: sin respuestas vacías
-  mutate(grupo = if_else(respuesta %in% c("Ninguno"),    # categorías que forman el primer grupo
-                         "No se identifica con ningun partido",                      # un nombre suyo para el primer grupo
-                         "Se identifica con al menos un partido"))                     # un nombre suyo para el resto
+  filter(ola == "2018") |>
+  select(sexo, respuesta = all_of("idpart")) |>
+  filter(!is.na(respuesta)) |>
+  mutate(grupo = if_else(respuesta %in% c("Ninguno"),
+                         "Sin identificación partidaria",
+                         "Con identificación partidaria"),
+         grupo = factor(grupo, levels = c("Sin identificación partidaria", "Con identificación partidaria")))
 ```
 
 ## 4. Resultados
@@ -84,7 +82,7 @@ grafico <- ggplot(resumen, aes(x = sexo, y = porcentaje, fill = grupo)) +
   geom_text(aes(label = paste(porcentaje, "%")), position = position_dodge(width = 0.9), vjust = -0.6) +
   scale_fill_manual(values = c("#2a78d6", "#eb6834")) +
   scale_y_continuous(limits = c(0, 100)) +
-  labs(title = "______", x = NULL, y = "Porcentaje", fill = NULL, caption = "Fuente: ELSOC (COES)") +
+  labs(title = "Identificación partidaria según sexo, 2018", x = NULL, y = "Porcentaje", fill = NULL, caption = "Fuente: ELSOC (COES)") +
   theme_minimal(base_size = 13) +
   theme(legend.position = "top")
 grafico
@@ -93,7 +91,7 @@ ggsave("_figures/grafico.png", grafico, width = 7, height = 4.5, dpi = 150)   # 
 
 Respondieron esta pregunta `r nrow(datos)` personas: `r sum(datos$sexo == "Hombre")` hombres y `r sum(datos$sexo == "Mujer")` mujeres.
 
-Se observa que tanto hombres como mujeres señalan no identificarse con algún partido político, donde las mujeres representan un 70% y los hombres un 61,8%. Sin embargo, los hombres presentan un mayor porcentaje de identificación partidaria con un 38,2%, en comparación con las mujeres con 30%. existiendo una diferencia de 8,2 puntos porcentuales. Esta diferencia no evidencia una diferencia relevante entre ambos grupos. Resulta importante mencionar que no se utilizaron los ponderadores de la encuesta, por lo que los resultados pueden no ser representativos.
+La ausencia de identificación partidaria predomina tanto en hombres (61,8 %) como en mujeres (70,0 %). Por su parte, los hombres presentan una mayor identificación partidaria (38,2 %) que las mujeres (30,0 %), observándose una diferencia de 8,2 puntos porcentuales. Sin embargo, al no utilizar los ponderadores de la encuesta, los resultados describen a las personas analizadas y no pueden generalizarse directamente al conjunto de la población en Chile.
 
 ## 5. Entorno
 
