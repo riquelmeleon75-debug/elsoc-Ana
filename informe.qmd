@@ -101,3 +101,7 @@ Para repetir este informe en otro computador: abrir `TallerELSOC.Rproj`, ejecuta
 #| label: sesion
 sessionInfo()
 ```
+
+## 6. Repetido en otro computador
+
+El informe fue reproducido por Marcelo Fuentes en un computador con sistema operativo Windows 11 x64 y R versión 4.6.1. Se clonó el repositorio y se restauraron las dependencias mediante `renv::restore()`, instalando correctamente 46 paquetes. Se obtuvieron los mismos porcentajes de identificación partidaria que en el informe publicado (38,2 % en hombres y 30,0 % en mujeres), sin necesidad de modificar el código original ni el archivo `renv.lock`.
